@@ -1,0 +1,50 @@
+// Helper to format an F# integer list like [1; 2; 3]
+let formatList (nums: int list) =
+    let body = nums |> List.map string |> String.concat "; "
+    sprintf "[%s]" body
+
+// 1. List.map: Square each element
+let runMapSection () =
+    printfn "--- List.map: Square of Elements ---"
+    let inputs = [
+        [ 1; 2; 3; 4; 5 ]
+        [ 2; 4; 6; 8 ]
+    ]
+
+    inputs
+    |> List.iter (fun nums ->
+        let squared = nums |> List.map (fun x -> x * x)
+        printfn "Original List: %s" (formatList nums)
+        printfn "Squared List : %s\n" (formatList squared))
+
+// 2. List.filter: Keep only even numbers
+let runFilterSection () =
+    printfn "--- List.filter: Even Numbers ---"
+    let inputs = [
+        [ 1; 2; 3; 4; 5; 6 ]
+        [ 10; 15; 20; 25; 30 ]
+    ]
+
+    inputs
+    |> List.iter (fun nums ->
+        let evens = nums |> List.filter (fun x -> x % 2 = 0)
+        printfn "Original List: %s" (formatList nums)
+        printfn "Even Numbers : %s\n" (formatList evens))
+
+// 3. List.fold: Accumulate the sum of elements
+let runFoldSection () =
+    printfn "--- List.fold: Sum of Elements ---"
+    let inputs = [
+        [ 1; 2; 3; 4; 5 ]
+        [ 10; 20; 30; 40 ]
+    ]
+
+    inputs
+    |> List.iter (fun nums ->
+        let total = nums |> List.fold (fun acc x -> acc + x) 0
+        printfn "Original List: %s" (formatList nums)
+        printfn "Sum: %d\n" total)
+
+runMapSection ()
+runFilterSection ()
+runFoldSection ()

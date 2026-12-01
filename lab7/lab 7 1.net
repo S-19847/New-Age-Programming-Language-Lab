@@ -1,0 +1,28 @@
+open System
+
+// Creates an async workflow with a start log, simulated delay, and completion log
+let runTask taskId startMsg doneMsg delayMs summaryResult =
+    async {
+        printfn "Task %d started: %s" taskId startMsg
+        do! Async.Sleep delayMs
+        printfn "Task %d completed: %s" taskId doneMsg
+        return summaryResult
+    }
+
+let mainWorkflow =
+    async {
+        printfn "--- Asynchronous Parallel Workflows ---"
+        printfn "Starting all tasks concurrently...\n"
+
+        // Different delays highlight non-sequential completion order
+        let task1 = runTask 1 "Downloading data..." "Data downloaded." 2100 "Download completed"
+        let task2 = runTask 2 "Processing data..." "Data processed." 900 "Processing completed"
+        let task3 = runTask 3 "Generating report..." "Report generated." 1400 "Report generation completed"
+
+        let! results = Async.Parallel [ task1; task2; task3 ]
+
+        printfn "\n--- Collected Results ---"
+        results |> Array.iter (printfn "%s")
+    }
+
+Async.RunSynchronously mainWorkflow
