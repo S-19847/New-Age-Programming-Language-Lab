@@ -1,0 +1,17 @@
+type Student = {
+    Id: int
+    Name: string
+    Age: int
+}
+
+let students = [
+    { Id = 1; Name = "Ali"; Age = 20 }
+    { Id = 2; Name = "Sara"; Age = 17 }
+]
+
+// Filter adults
+let adults =
+    students |> List.filter (fun s -> s.Age >= 18)
+
+// Display names
+adults |> List.map (fun s -> s.Name) |> printfn "%A"
