@@ -1,0 +1,84 @@
+open System
+open Microsoft.Data.Sqlite
+
+let connectionString = "Data Source=students.db"
+
+type Student = { Id: int; Name: string; Age: int }
+
+let initDatabase () =
+    use conn = new SqliteConnection(connectionString)
+    conn.Open()
+    use cmd = conn.CreateCommand()
+    cmd.CommandText <- """
+        DROP TABLE IF EXISTS Students;
+        CREATE TABLE Students (
+            Id INTEGER PRIMARY KEY,
+            Name TEXT NOT NULL,
+            Age INTEGER NOT NULL
+        );
+    """
+    cmd.ExecuteNonQuery() |> ignore
+
+let printStudents () =
+    use conn = new SqliteConnection(connectionString)
+    conn.Open()
+    use cmd = conn.CreateCommand()
+    cmd.CommandText <- "SELECT Id, Name, Age FROM Students ORDER BY Id;"
+    use reader = cmd.ExecuteReader()
+
+    printfn "Current Student Records:"
+    while reader.Read() do
+        let id = reader.GetInt32(0)
+        let name = reader.GetString(1)
+        let age = reader.GetInt32(2)
+        printfn "ID: %d | Name: %s | Age: %d" id name age
+    printfn ""
+
+let createStudent (s: Student) =
+    use conn = new SqliteConnection(connectionString)
+    conn.Open()
+    use cmd = conn.CreateCommand()
+    cmd.CommandText <- "INSERT INTO Students (Id, Name, Age) VALUES ($id, $name, $age);"
+    cmd.Parameters.AddWithValue("$id", s.Id) |> ignore
+    cmd.Parameters.AddWithValue("$name", s.Name) |> ignore
+    cmd.Parameters.AddWithValue("$age", s.Age) |> ignore
+    cmd.ExecuteNonQuery() |> ignore
+
+let updateStudent id newName newAge =
+    use conn = new SqliteConnection(connectionString)
+    conn.Open()
+    use cmd = conn.CreateCommand()
+    cmd.CommandText <- "UPDATE Students SET Name = $name, Age = $age WHERE Id = $id;"
+    cmd.Parameters.AddWithValue("$id", id) |> ignore
+    cmd.Parameters.AddWithValue("$name", newName) |> ignore
+    cmd.Parameters.AddWithValue("$age", newAge) |> ignore
+    cmd.ExecuteNonQuery() |> ignore
+
+let deleteStudent id =
+    use conn = new SqliteConnection(connectionString)
+    conn.Open()
+    use cmd = conn.CreateCommand()
+    cmd.CommandText <- "DELETE FROM Students WHERE Id = $id;"
+    cmd.Parameters.AddWithValue("$id", id) |> ignore
+    cmd.ExecuteNonQuery() |> ignore
+
+// --- Run SQLite CRUD Flow ---
+initDatabase ()
+printfn "--- SQLite CRUD Operations ---\n"
+
+printfn "1. CREATE Operation"
+createStudent { Id = 1; Name = "Arya"; Age = 21 }
+printStudents ()
+
+printfn "2. READ Operation"
+printStudents ()
+
+printfn "3. UPDATE Operation"
+updateStudent 1 "Arya Sharma" 22
+printStudents ()
+
+printfn "4. DELETE Operation"
+deleteStudent 1
+printStudents ()
+
+printfn "SQLite CRUD operations completed successfully."

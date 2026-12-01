@@ -1,0 +1,42 @@
+open System
+
+// Base class with a virtual Area method
+type Shape() =
+    abstract member Area : unit -> float
+    default _.Area() = 0.0
+
+// Derived class for a Circle
+type Circle(radius: float) =
+    inherit Shape()
+    member _.Radius = radius
+    override _.Area() = Math.PI * radius * radius
+
+// Derived class for a Rectangle
+type Rectangle(length: float, width: float) =
+    inherit Shape()
+    member _.Length = length
+    member _.Width = width
+    override _.Area() = length * width
+
+// Instantiate objects
+let circle = Circle(5.0)
+let rectangle = Rectangle(10.0, 6.0)
+
+printfn "--- OOP: Classes, Objects and Inheritance ---\n"
+
+// Print individual object details
+printfn "Circle Details:"
+printfn "Radius: %g" circle.Radius
+printfn "Area: %.2f\n" (circle.Area())
+
+printfn "Rectangle Details:"
+printfn "Length: %g" rectangle.Length
+printfn "Width: %g" rectangle.Width
+printfn "Area: %.2f\n" (rectangle.Area())
+
+// Polymorphism: treat both derived objects as base Shape instances
+printfn "--- Polymorphism Demonstration ---"
+let shapes: Shape list = [ upcast circle; upcast rectangle ]
+shapes |> List.iter (fun s -> printfn "Area: %.2f" (s.Area()))
+
+printfn "\nOOP demonstration completed successfully."
