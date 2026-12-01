@@ -1,0 +1,28 @@
+open System
+
+// Recursive helper to check divisibility up to sqrt(n)
+let rec hasFactor n divisor =
+    if divisor * divisor > n then false
+    elif n % divisor = 0 then true
+    else hasFactor n (divisor + 1)
+
+// Determines if a number is prime
+let isPrime n =
+    match n with
+    | x when x < 2 -> false
+    | 2 -> true
+    | x when x % 2 = 0 -> false
+    | x -> not (hasFactor x 3)
+
+// Prompts the user for a single integer and prints whether it is prime
+let checkSingleInput () =
+    printf "Enter an integer: "
+    let num = Console.ReadLine() |> int
+    if isPrime num then
+        printfn "%d is a prime number." num
+    else
+        printfn "%d is not a prime number." num
+    printfn ""
+
+// Run on three sets of inputs
+[ 1 .. 3 ] |> List.iter (fun _ -> checkSingleInput())

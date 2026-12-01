@@ -1,0 +1,61 @@
+open System
+open System.Text.RegularExpressions
+
+// Helper to read a line from the console with a prompt
+let promptAndRead label =
+    printf "%s" label
+    Console.ReadLine().Trim()
+
+// --- Task 1: Reverse and Palindrome Check ---
+let reverseString (s: string) =
+    s.ToCharArray() |> Array.rev |> String
+
+let runPalindromeSection () =
+    printfn "1. Reverse and Palindrome Check\n"
+    [ 1 .. 3 ]
+    |> List.iter (fun _ ->
+        let input = promptAndRead "Enter string: "
+        let rev = reverseString input
+        let isPal = String.Equals(input, rev, StringComparison.OrdinalIgnoreCase)
+        printfn "Reversed: %s" rev
+        printfn "Palindrome: %s\n" (if isPal then "Yes" else "No"))
+
+// --- Task 2: String Transformation ---
+let transformString (s: string) =
+    let allLetters = s.Length > 0 && Seq.forall Char.IsLetter s
+    let allDigits = s.Length > 0 && Seq.forall Char.IsDigit s
+
+    match (allLetters, allDigits) with
+    | (true, _) -> s.ToUpper()
+    | (_, true) ->
+        match Int32.TryParse(s) with
+        | (true, num) -> (num * 2).ToString()
+        | _ -> s
+    | _ -> s
+
+let runTransformSection () =
+    printfn "2. String Transformation\n"
+    [ 1 .. 3 ]
+    |> List.iter (fun _ ->
+        let input = promptAndRead "Enter string: "
+        printfn "Transformed: %s\n" (transformString input))
+
+// --- Task 3: Email Validation ---
+let isValidEmail email =
+    match email with
+    | null | "" -> false
+    | addr -> Regex.IsMatch(addr, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+let runEmailSection () =
+    printfn "3. Email Validation\n"
+    [ 1 .. 3 ]
+    |> List.iter (fun _ ->
+        let email = promptAndRead "Enter email: "
+        printfn "Valid email: %s\n" (if isValidEmail email then "Yes" else "No"))
+
+// --- Main Execution ---
+printfn "--- String Processing ---\n"
+runPalindromeSection ()
+runTransformSection ()
+runEmailSection ()
+printfn "All string-processing tasks completed successfully."
