@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Signal Management System</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+
+    /* ---------- header ---------- */
+    header { background: linear-gradient(90deg, #1d4ed8, #7c3aed); padding: 22px 30px; text-align: center; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; opacity: 0.85; font-size: 14px; }
+
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+    .card h3 { margin: 0 0 12px; font-size: 18px; color: #93c5fd; }
+
+    /* ---------- stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat { background: #1e293b; border-radius: 12px; padding: 14px; text-align: center; border-top: 4px solid #3b82f6; }
+    .stat:nth-child(2) { border-color: #22c55e; }
+    .stat:nth-child(3) { border-color: #f59e0b; }
+    .stat:nth-child(4) { border-color: #ec4899; }
+    .stat .num { font-size: 28px; font-weight: bold; }
+    .stat .lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; text-transform: uppercase; }
+
+    /* ---------- controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
+    select { padding: 9px 12px; border-radius: 8px; border: none; background: #334155; color: white; font-size: 14px; }
+    button { padding: 9px 16px; border: none; border-radius: 8px; color: white; font-size: 14px; cursor: pointer; font-weight: 600; }
+    button:hover { opacity: 0.85; }
+    .b-blue { background: #2563eb; }
+    .b-green { background: #16a34a; }
+    .b-red { background: #dc2626; }
+    .b-purple { background: #7c3aed; }
+
+    .layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+
+    /* ---------- intersection picture ---------- */
+    .grid { display: grid; grid-template-columns: 1fr 110px 1fr; grid-template-rows: 1fr 110px 1fr; background: #14532d; border-radius: 10px; overflow: hidden; min-height: 440px; }
+    .arm { background: #374151; display: flex; padding: 8px; gap: 8px; align-items: center; justify-content: center; }
+    .center { background: #4b5563; grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #d1d5db; text-align: center; border: 2px dashed #9ca3af; }
+    #arm-N { grid-column: 2; grid-row: 1; flex-direction: column; }
+    #arm-S { grid-column: 2; grid-row: 3; flex-direction: column-reverse; }
+    #arm-W { grid-column: 1; grid-row: 2; flex-direction: row; }
+    #arm-E { grid-column: 3; grid-row: 2; flex-direction: row-reverse; }
+    .corner { background: #14532d; }
+
+    .info { text-align: center; font-size: 12px; }
+    .light { width: 26px; height: 26px; border-radius: 50%; margin: 4px auto; background: #111; border: 2px solid #000; }
+    .light.green { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+    .light.orange { background: #f59e0b; box-shadow: 0 0 14px #f59e0b; }
+    .light.red { background: #ef4444; box-shadow: 0 0 14px #ef4444; }
+
+    .cars { display: flex; flex-wrap: wrap; gap: 3px; width: 100px; min-height: 20px; justify-content: center; }
+    #arm-W .cars, #arm-E .cars { width: 90px; }
+    .car { width: 14px; height: 14px; border-radius: 3px; background: #fbbf24; }
+    .car.many { background: #ef4444; }
+
+    /* ---------- side panel ---------- */
+    .signalbox { text-align: center; padding: 14px; border-radius: 10px; background: #0f172a; margin-bottom: 12px; }
+    .signalbox .big { font-size: 22px; font-weight: bold; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .alert { background: #7f1d1d; color: #fecaca; padding: 8px 12px; border-radius: 8px; margin-top: 8px; font-size: 14px; }
+    .ok { background: #14532d; color: #bbf7d0; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+    .small { font-size: 13px; color: #94a3b8; }
+
+    /* ---------- comparison ---------- */
+    table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 12px; }
+    th { background: #334155; padding: 9px; }
+    td { padding: 8px; text-align: center; border-bottom: 1px solid #334155; }
+    td.best { color: #4ade80; font-weight: bold; }
+    .barrow { display: flex; align-items: center; margin: 4px 0; font-size: 13px; }
+    .barlabel { width: 150px; }
+    .bar { height: 16px; border-radius: 4px; }
+    .bar.fixed { background: #f59e0b; }
+    .bar.adaptive { background: #3b82f6; }
+
+    footer { text-align: center; color: #64748b; font-size: 12px; padding: 20px; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🚦 Traffic Signal Management System</h1>
+  <p>ENSP465 Capstone Project - Fixed-time vs Adaptive Control (Simulation only)</p>
+</header>
+
+<div class="container">
+
+  <!-- numbers on top -->
+  <div class="stats">
+    <div class="stat"><div class="num" id="tick">0</div><div class="lbl">Time (seconds)</div></div>
+    <div class="stat"><div class="num" id="departed">0</div><div class="lbl">Vehicles passed</div></div>
+    <div class="stat"><div class="num" id="avgWait">0</div><div class="lbl">Avg wait (s)</div></div>
+    <div class="stat"><div class="num" id="mode">-</div><div class="lbl">Controller</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Live Simulation</h3>
+    <div class="controls">
+      <span>Scenario:</span>
+      <select id="scenario">
+        <option value="balanced">Balanced</option>
+        <option value="unbalanced" selected>Unbalanced</option>
+        <option value="heavy">Heavy</option>
+      </select>
+      <button class="b-blue" onclick="start('fixed')">▶ Start Fixed-time</button>
+      <button class="b-green" onclick="start('adaptive')">▶ Start Adaptive</button>
+      <button class="b-red" onclick="stop()">■ Stop</button>
+    </div>
+
+    <div class="layout">
+      <!-- intersection -->
+      <div class="grid">
+        <div class="corner" style="grid-column:1;grid-row:1"></div>
+        <div class="arm" id="arm-N"></div>
+        <div class="corner" style="grid-column:3;grid-row:1"></div>
+        <div class="arm" id="arm-W"></div>
+        <div class="center">Intersection</div>
+        <div class="arm" id="arm-E"></div>
+        <div class="corner" style="grid-column:1;grid-row:3"></div>
+        <div class="arm" id="arm-S"></div>
+        <div class="corner" style="grid-column:3;grid-row:3"></div>
+      </div>
+
+      <!-- side panel -->
+      <div>
+        <div class="signalbox">
+          <div class="small">Current green phase</div>
+          <div class="big" id="phase">-</div>
+          <div><span class="badge" id="state" style="background:#334155">-</span>
+               <span class="small"> &nbsp; <b id="timeLeft">0</b> s left</span></div>
+        </div>
+        <div class="small" style="margin-bottom:6px">Congestion alerts (queue ≥ 80% of limit)</div>
+        <div id="alerts"><div class="ok">No alerts</div></div>
+        <p class="small" style="margin-top:14px">
+          🟨 = 1 waiting vehicle (turns red when queue is long).<br>
+          Light colours show the signal of each road.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Fixed vs Adaptive Comparison</h3>
+    <p class="small">Both controllers run on the same seeds (10 seeds x 3600 seconds). Green = better value.</p>
+    <button class="b-purple" onclick="compare()">📊 Run Comparison</button>
+    <span id="loading" class="small"></span>
+    <table id="table"></table>
+    <div id="bars" style="margin-top:18px"></div>
+  </div>
+
+</div>
+
+<footer>Made for ENSP465 Capstone Phase II demo | Go + HTML + JavaScript</footer>
+
+<script>
+var ids = ["N", "S", "E", "W"];
+
+function start(m) {
+  var sc = document.getElementById("scenario").value;
+  fetch("/api/start?mode=" + m + "&scenario=" + sc);
+}
+
+function stop() {
+  fetch("/api/stop");
+}
+
+// ask the server for the state every 500 ms
+function update() {
+  fetch("/api/state")
+    .then(function (res) { return res.json(); })
+    .then(function (d) {
+      document.getElementById("mode").innerText = d.mode;
+      document.getElementById("tick").innerText = d.tick || 0;
+      document.getElementById("departed").innerText = d.departed || 0;
+      document.getElementById("avgWait").innerText = (d.avgWait || 0).toFixed(1);
+      document.getElementById("timeLeft").innerText = d.timeLeft || 0;
+
+      var hasData = d.roads && d.roads.length > 0;
+      document.getElementById("phase").innerText = !hasData ? "-" : (d.phase == 0 ? "North - South" : "East - West");
+
+      var st = document.getElementById("state");
+      st.innerText = d.state || "-";
+      st.style.background = d.state == "green" ? "#16a34a" : (d.state == "yellow" ? "#d97706" : "#334155");
+
+      if (!hasData) return;
+
+      var alertHtml = "";
+      for (var i = 0; i < 4; i++) {
+        var r = d.roads[i];
+
+        // colour of the light
+        var myPhase = (i < 2) ? 0 : 1;
+        var color = "red";
+        if (d.phase == myPhase) {
+          color = (d.state == "green") ? "green" : "orange";
+        }
+
+        // cars (max 20 squares shown)
+        var cars = "";
+        var show = Math.min(r.queue, 20);
+        for (var c = 0; c < show; c++) {
+          cars += '<div class="car' + (r.alert ? ' many' : '') + '"></div>';
+        }
+        if (r.queue > 20) cars += '<small>+' + (r.queue - 20) + '</small>';
+
+        document.getElementById("arm-" + ids[i]).innerHTML =
+          '<div class="info"><b>' + r.name + '</b><div class="light ' + color + '"></div>Queue: ' + r.queue + '</div>' +
+          '<div class="cars">' + cars + '</div>';
+
+        if (r.alert) alertHtml += '<div class="alert">⚠ ' + r.name + ' road is congested (' + r.queue + ' vehicles)</div>';
+      }
+      document.getElementById("alerts").innerHTML = alertHtml || '<div class="ok">No alerts</div>';
+    });
+}
+setInterval(update, 500);
+
+// ---------- comparison ----------
+function compare() {
+  document.getElementById("loading").innerText = " Running... please wait";
+  fetch("/api/compare")
+    .then(function (res) { return res.json(); })
+    .then(function (rows) {
+      var t = "<tr><th>Scenario</th><th>Controller</th><th>Avg Wait (s)</th><th>Avg Queue</th>" +
+              "<th>Throughput (veh/hr)</th><th>Max Wait (s)</th><th>Response (µs)</th></tr>";
+
+      // rows come in pairs: fixed, adaptive. find the better one in each pair
+      for (var i = 0; i < rows.length; i += 2) {
+        var a = rows[i];
+        var b = rows[i + 1];
+        t += rowHtml(a, b);
+        t += rowHtml(b, a);
+      }
+      document.getElementById("table").innerHTML = t;
+
+      // simple bar chart of average waiting time
+      var max = 0;
+      for (var i = 0; i < rows.length; i++) if (rows[i].avgWait > max) max = rows[i].avgWait;
+      var bars = "<b>Average waiting time (shorter is better)</b>";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        bars += '<div class="barrow"><div class="barlabel">' + r.scenario + ' - ' + r.controller + '</div>' +
+                '<div class="bar ' + r.controller + '" style="width:' + (r.avgWait / max * 60) + '%"></div>' +
+                '&nbsp;' + r.avgWait.toFixed(1) + ' s</div>';
+      }
+      document.getElementById("bars").innerHTML = bars;
+      document.getElementById("loading").innerText = "";
+    });
+}
+
+// one table row, "other" is used to check which value is better
+function rowHtml(r, other) {
+  function cls(mine, theirs, higherBetter) {
+    var better = higherBetter ? mine > theirs : mine < theirs;
+    return better ? ' class="best"' : '';
+  }
+  return "<tr><td>" + r.scenario + "</td><td>" + r.controller + "</td>" +
+    "<td" + cls(r.avgWait, other.avgWait, false) + ">" + r.avgWait.toFixed(1) + "</td>" +
+    "<td" + cls(r.avgQueue, other.avgQueue, false) + ">" + r.avgQueue.toFixed(1) + "</td>" +
+    "<td" + cls(r.throughput, other.throughput, true) + ">" + r.throughput.toFixed(0) + "</td>" +
+    "<td" + cls(r.maxWait, other.maxWait, false) + ">" + r.maxWait.toFixed(0) + "</td>" +
+    "<td" + cls(r.responseUs, other.responseUs, false) + ">" + r.responseUs.toFixed(2) + "</td></tr>";
+}
+</script>
+</body>
+</html>
